@@ -24,3 +24,7 @@ server/dist/
 .bun-cache/
 .cache/
 .DS_Store
+
+# Vercel
+.vercel/
+.tsbuildinfo*

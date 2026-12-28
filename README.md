@@ -1,108 +1,104 @@
-# Repo Caffe — Versi TSX (QR Menu Cafe)
+# Repo Caffe — Menu QR Meja (TSX, standalone di Vercel)
 
 Website cafe yang dibuka pelanggan dengan scan QR di meja: lihat menu,
-pesan dari meja, bayar di kasir. Ini versi **TypeScript/TSX**-nya
-(React 19 + Tailwind CSS 4 di client, server actions + Drizzle ORM +
-SQLite di server), **mobile-first** karena QR meja dibuka dari HP
-pelanggan, dengan tampilan **cold white fancy** (putih dingin, noir,
-graphite, aksen silver tipis — tanpa nada warm/cream).
+pesan dari meja, bayar di kasir. **Mobile-first** karena QR meja dibuka
+dari HP pelanggan, dengan tampilan **cold white fancy** (putih dingin,
+noir, graphite, aksen silver tipis — tanpa nada warm/cream).
 
 Repo Caffe adalah cafe buat masyarakat umum: tempat rasa dan cerita
 disimpan dan dibagi.
 
+**Live demo:** https://repo-caffe.vercel.app — buka dengan nomor meja
+seperti pelanggan yang scan QR: https://repo-caffe.vercel.app/?meja=07
+
 ## Fitur
 
-- **Menu dari QR meja** — nomor meja terbaca dari QR (`?meja=`), bisa
-  juga dipilih manual di aplikasi buat simulasi scan.
+- **Menu dari QR meja** — nomor meja terbaca dari URL (`?meja=07`),
+  bisa juga dipilih manual di aplikasi buat simulasi scan.
 - **Kategori, pencarian, varian** (panas/dingin, level gula/pedas,
   add-on seperti extra shot / oat milk) dan catatan per item.
 - **Racik kopimu** — builder interaktif: pilih biji, susu, suhu, gula,
   shot; visual gelas dan harga di tiket berubah langsung.
-- **Keranjang & checkout** — harga dihitung ulang di server dari menu,
-  pesanan masuk ke kasir lengkap dengan nomor meja.
+- **Keranjang & checkout** — harga dihitung ulang dari data menu
+  (bukan dari angka kiriman UI), pesanan masuk ke panel kasir lengkap
+  dengan nomor meja dan kode pesanan.
 - **Status pesanan** — pelanggan memantau status pesanannya
-  (baru → diproses → siap → selesai) tanpa reload.
+  (baru → diproses → siap → selesai).
 - **Aksi cepat** — panggil pelayan, minta bill, info Wi-Fi.
 - **Dashboard kasir/admin** — ubah status pesanan, tangani panggilan
   meja, kelola menu/harga/ketersediaan/promo, laporan sederhana, dan
-  kartu QR per meja yang bisa dicetak.
+  kartu QR per meja yang bisa dicetak (QR mengarah ke URL publik +
+  `?meja=`).
 - **Scrollytelling** — satu cangkir berjalan mengikuti scroll (biji →
   sangrai → seduh → mejamu) di aliran halaman normal, tanpa pin yang
   menahan scroll; menghormati `prefers-reduced-motion`.
 
-Data menu demo (12 item) di-seed sekali dari `server/src/actions.ts`
-kalau database masih kosong; semua barisnya bisa diubah/dihapus dari
-panel admin. Tidak ada pesanan/laporan demo yang di-seed — laporan
-menghitung dari pesanan yang benar-benar masuk.
+## Menjalankan & deploy
+
+Butuh Node.js 18+ dan npm.
+
+```bash
+npm install
+npm run dev        # pengembangan lokal (Vite)
+npm run build      # build produksi ke dist/
+npm run preview    # pratinjau hasil build
+npm run typecheck  # tsc client
+```
+
+Deploy ke **Vercel**: import repo ini, framework terdeteksi sebagai
+Vite (`vercel.json` sudah mengatur build command, output `dist/`, dan
+rewrite SPA). Setiap push ke `main` otomatis deploy ulang.
+
+## Data: demo per-browser (localStorage)
+
+Versi standalone ini **tidak punya server**. Lapisan datanya ada di
+`client/src/api.ts`: action yang sama persis dengan versi server
+(`getMenu`, `placeOrder`, `adminState`, dst.), seed menu demo 12 item
+yang sama, dan logika hitung ulang harga yang sama — tapi disimpan di
+**localStorage browser**, bukan database.
+
+Artinya buat demo hosting:
+
+- Semua fitur jalan end-to-end di satu perangkat/browser: pesan,
+  status, kasir, edit menu, pengaturan.
+- Data **tidak terbagi antar-perangkat**: pesanan dari HP pelanggan
+  tidak muncul di perangkat kasir lain, dan panel kasir terbuka tanpa
+  login pemilik.
+- Menghapus data situs / ganti browser = mulai lagi dari seed demo.
+
+Buat pemakaian cafe beneran, ganti isi `client/src/api.ts` dengan
+panggilan `fetch` ke backend sendiri — UI tidak perlu diubah.
 
 ## Struktur
 
 ```
 client/
-  index.html          entry HTML
-  build.mjs           bundling client (lihat catatan platform di bawah)
+  index.html          entry HTML (judul Repo Caffe)
   src/
     App.tsx           seluruh UI (menu, racik, keranjang, kasir)
-    api.ts            client RPC bertipe ke server actions
+    api.ts            lapisan data lokal (localStorage, seed demo)
     main.tsx          bootstrap React + React Query
-    theme.css         token warna cold white + Tailwind
+    theme.css         token warna cold white + Tailwind CSS 4
     assets/           foto menu & logo (bytes lokal, bukan URL remote)
-server/
-  src/
-    actions.ts        semua server action (menu, pesanan, kasir, admin)
-    schema.ts         skema Drizzle (menu_items, orders, order_items,
-                      service_requests, settings)
-drizzle/              migrasi SQL SQLite
+vite.config.ts        Vite: root client/, output dist/
+vercel.json           konfigurasi deploy Vercel + rewrite SPA
+server/               REFERENSI backend asli (lihat di bawah)
+drizzle/              migrasi SQL SQLite (referensi)
 ```
 
-## Install & menjalankan
-
-Butuh [Bun](https://bun.sh) (package manager proyek ini `bun@1.3.10`).
-
-```bash
-bun install
-bun run typecheck   # tsc client + server
-bun run build       # build server actions + bundle client
-```
-
-Catatan: `package.json` di repo ini sudah dibersihkan dari path
-`file:` lokal mesin pengembangan — dependensi publik memakai versi
-registry npm yang sama dengan yang dipakai saat pengembangan, dan
-lockfile tidak ikut diekspor (akan dibuat ulang oleh `bun install`).
-
-## Bagian khusus platform Muse (tidak jalan standalone)
+## Asal-usul & folder server (referensi)
 
 Versi ini awalnya dibangun sebagai web artifact di platform **Muse**,
-jadi ada lapisan platform yang **tidak tersedia di npm publik** dan
-harus diganti kalau mau di-hosting sendiri:
+dengan server actions + Drizzle ORM + SQLite. SDK platformnya
+(`@hatch/space-sdk`) tidak tersedia di npm publik, jadi buat hosting
+sendiri lapisan itu diganti implementasi lokal di atas, tanpa mengubah
+desain/UI.
 
-- **`@hatch/space-sdk`** (sengaja tidak dicantumkan di `package.json`
-  karena tidak ada di registry publik) dipakai di:
-  - `server/src/actions.ts` — `defineAction`, `z`, `Ctx`; runtime
-    platform yang menyediakan `ctx.db` (SQLite), `ctx.viewer`
-    (termasuk `isOwner` untuk otorisasi panel kasir), dan
-    `ctx.invalidateQueries`.
-  - `client/src/api.ts` — `createActionClient` (RPC bertipe ke
-    actions lewat endpoint `./actions` milik platform).
-  - `client/src/main.tsx` — `spaceQueryClient` dan kelas
-    `hatch-space-root` untuk safe-area/viewport shell Muse.
-  - `client/src/App.tsx` — `SafeAreaTopScrim` dan macro
-    `actionFields` dari `@hatch/space-sdk/fields`.
-  - `client/build.mjs` — `buildClient()` dari `@hatch/space-sdk/build`
-    yang membundel client (Bun.build + plugin Tailwind).
-  - `client/index.html` — root `data-generated-space-root` milik shell.
-- **Database & migrasi** — file SQLite (`app.db`) dan runner migrasinya
-  dikelola platform; yang ikut di repo hanya skema Drizzle dan SQL
-  migrasinya di `drizzle/`.
-- **QR meja** — di dalam shell Muse alamat halaman adalah URL gateway
-  internal, jadi kartu QR meng-encode kode meja (`MEJA-07`), bukan URL
-  publik. Di hosting sendiri, arahkan QR ke URL publik + `?meja=07`.
-
-Untuk menjalankan standalone, ganti lapisan SDK itu dengan stack
-sendiri, misalnya: server HTTP (Hono/Express) yang mengekspos fungsi
-di `actions.ts` sebagai endpoint, koneksi Drizzle + SQLite (atau
-Postgres) sendiri, autentikasi pemilik untuk panel kasir, `api.ts`
-diganti client `fetch` biasa, dan bundling client pakai Vite/Bun
-langsung. Logika bisnisnya (harga dihitung server, token akses
-pesanan per pelanggan, status pesanan) tidak bergantung platform dan
-bisa dipakai apa adanya.
+Folder `server/` dan `drizzle/` dipertahankan sebagai **referensi
+backend beneran**: `server/src/actions.ts` berisi logika bisnis asli
+(harga dihitung di server, token akses pesanan per pelanggan, panel
+kasir khusus pemilik terverifikasi) dan `server/src/schema.ts` skema
+tabelnya. Keduanya **tidak ikut build Vercel**. Kalau nanti mau
+multi-perangkat, host fungsi-fungsi itu di server HTTP sendiri
+(Hono/Express + Drizzle + SQLite/Postgres + autentikasi pemilik), lalu
+arahkan `client/src/api.ts` ke sana.
