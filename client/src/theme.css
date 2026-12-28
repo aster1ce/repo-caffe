@@ -1,0 +1,119 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Public+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px; --text-xs--line-height: 16px;
+  --text-sm: 14px; --text-sm--line-height: 20px;
+  --text-base: 16px; --text-base--line-height: 24px;
+  --text-lg: 18px; --text-lg--line-height: 28px;
+  --text-xl: 20px; --text-xl--line-height: 28px;
+  --text-2xl: 24px; --text-2xl--line-height: 32px;
+  --text-3xl: 30px; --text-3xl--line-height: 36px;
+  --text-4xl: 36px; --text-4xl--line-height: 40px;
+  --text-5xl: 48px; --text-5xl--line-height: 52px;
+  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+}
+
+/* Repo Caffe: fancy gallery. Cold white #FAFBFC / putih murni, noir
+   #0A0A0B, graphite dingin #3A3F44, silver #B8BDC4 aksen hemat,
+   abu dingin #EEF0F2 buat dunia section yang berbeda. Tidak ada ivory,
+   krem, champagne, atau tekstur kertas warm. Nama token lama
+   dipertahankan, nilainya keluarga dingin ini. Halaman selalu terang
+   dingin mengikuti brief, bukan mode sistem. */
+:root {
+  color-scheme: light;
+  --noir: #0A0A0B;
+  --cold: #FAFBFC;
+  --silver: #B8BDC4;
+  --graphite: #3A3F44;
+  --mist: #EEF0F2;
+  --bg: #FAFBFC;
+  --surface: #FFFFFF;
+  --text: #0A0A0B;
+  --dim: #5B636B;
+  --border: #D9DEE3;
+  --accent: #0A0A0B;
+  --on-accent: #FFFFFF;
+  --green: #0A0A0B;
+  --on-green: #FFFFFF;
+  --forest: #0A0A0B;
+  --butter: #DDE3E8;
+  --butter-soft: #EEF0F2;
+  --choco: #3A3F44;
+  --cocoa: #0A0A0B;
+  --pale: #FFFFFF;
+  --olive: #3A3F44;
+  --sage: #EEF0F2;
+  --radius: 6px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--butter-soft);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+body { font-family: var(--font-sans); font-variant-numeric: tabular-nums; background: var(--bg); }
+.font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+.font-mono2 { font-family: "Space Mono", ui-monospace, monospace; }
+.italic-display { font-family: var(--font-display); font-style: italic; font-weight: 600; }
+
+/* Kelas lama dipertahankan sebagai no-op: tidak ada grain kertas warm. */
+.paper { position: relative; }
+.grain { position: relative; }
+
+.bean-head { position: relative; padding-left: 1.6rem; }
+.bean-head::before {
+  content: ""; position: absolute; left: 0.15rem; top: 0.3rem;
+  width: 0.85rem; height: 1.1rem; border-radius: 9999px;
+  background: var(--noir); transform: rotate(24deg);
+}
+.bean-head::after {
+  content: ""; position: absolute; left: 0.52rem; top: 0.34rem;
+  width: 2px; height: 1rem; border-radius: 9999px;
+  background: var(--bg); transform: rotate(24deg);
+}
+
+.leader {
+  flex: 1; min-width: 1.5rem;
+  border-bottom: 1px dotted var(--silver);
+  transform: translateY(-0.3rem);
+}
+
+button { transition: transform 120ms ease, opacity 120ms ease; }
+button:active { transform: scale(0.98); }
+:focus-visible { outline: 2px solid var(--graphite); outline-offset: 2px; }
+
+.reveal { transform: translateY(14px); transition: transform .6s cubic-bezier(.22,1,.36,1); }
+.reveal.in { transform: none; }
+
+.receipt-edge { height: 10px; background-repeat: repeat-x; background-size: 16px 10px; }
+.receipt-edge-top { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 10 L8 0 L16 10 Z' fill='%23FFFFFF'/%3E%3C/svg%3E"); }
+.receipt-edge-bottom { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 0 L8 10 L16 0 Z' fill='%23FFFFFF'/%3E%3C/svg%3E"); }
+
+.stamp { border: 2px solid currentColor; border-radius: 4px; transform: rotate(-8deg); letter-spacing: .12em; }
+
+.glass-layer { transition: height .55s cubic-bezier(.22,1,.36,1), background-color .4s ease; }
+@keyframes steam { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-16px); opacity: 0; } }
+.steam { animation: steam 2.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  button:active { transform: none; }
+  .reveal { transform: none; transition: none; }
+  .steam { animation: none; }
+  .glass-layer { transition: none; }
+}
+
+/* Mobile-first: QR meja dibuka dari HP. Tidak ada scroll horizontal
+   (clip, bukan hidden, supaya sticky nav/chip tetap jalan), input 16px
+   biar iOS tidak auto-zoom, target sentuh minimal 44px. */
+html, body { overflow-x: clip; }
+input, select, textarea { font-size: 16px; }
+.no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+}
